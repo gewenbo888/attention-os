@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attention OS — Measure & Control Human Attention | 注意力操作系统</title>
+<meta name="description" content="Attention is the scarcest resource. Track where it goes, find the leaks, run focus sessions, measure cognitive load, get AI guidance on allocation. Bilingual EN / 中文.">
+<meta name="keywords" content="attention OS, focus tracking, deep work, cognitive load, distraction map, AI guidance, productivity, 注意力, 深度工作, 认知负荷">
+<meta name="author" content="Gewenbo">
+<link rel="canonical" href="https://attention.psyverse.fun/">
+<link rel="alternate" hreflang="en" href="https://attention.psyverse.fun/">
+<link rel="alternate" hreflang="zh-CN" href="https://attention.psyverse.fun/">
+<link rel="alternate" hreflang="x-default" href="https://attention.psyverse.fun/">
+<meta property="og:title" content="Attention OS — Measure & Control Human Attention">
+<meta property="og:description" content="Track, analyze, optimize the scarcest resource. Five interactive modules.">
+<meta property="og:url" content="https://attention.psyverse.fun/">
+<meta property="og:site_name" content="Psyverse">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Attention OS">
+<meta name="twitter:description" content="Attention as a controllable system.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0a0a14">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Attention OS","alternateName":"注意力操作系统","description":"A system to measure and control human attention.","url":"https://attention.psyverse.fun/","inLanguage":["en","zh-CN"],"author":{"@type":"Person","name":"Gewenbo","url":"https://psyverse.fun/"},"publisher":{"@type":"Organization","name":"Psyverse","url":"https://psyverse.fun/"}}</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230a0a14'/><circle cx='16' cy='16' r='10' fill='none' stroke='%2300e0c8' stroke-width='1.4'/><circle cx='16' cy='16' r='5' fill='none' stroke='%2300e0c8' stroke-width='1.2'/><circle cx='16' cy='16' r='1.5' fill='%23ff5e9c'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://analytics-dashboard-two-blue.vercel.app/tracker.js" defer></script>
+<style>
+:root{
+  --void:#0a0a14; --abyss:#10112a; --deep:#181a3a; --rim:#23264f;
+  --line:rgba(255,255,255,.08); --line-strong:rgba(255,255,255,.18);
+  --text:#e8eaf6; --dim:#9095b5; --faint:#56597a;
+  --focus:#00e0c8;     /* cyan — deep work */
+  --leak:#ff5e9c;      /* pink — distraction */
+  --rest:#a78bfa;      /* violet — rest */
+  --shallow:#ffd166;   /* gold — shallow work */
+  --signal:#5ee2a0;    /* green — signal */
+  --display:'Instrument Serif',serif;
+  --sans:'IBM Plex Sans',system-ui,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--void);color:var(--text);
+  font-family:var(--sans);line-height:1.65;-webkit-font-smoothing:antialiased;
+  min-height:100vh;overflow-x:hidden;
+}
+body.zh{font-family:'Noto Sans SC',sans-serif;}
+body.zh .display{font-family:'Noto Serif SC',serif;}
+.display{font-family:var(--display);letter-spacing:-.012em;font-weight:400;}
+.mono{font-family:var(--mono);}
+a{color:var(--focus);text-decoration:none;}
+a:hover{color:var(--leak);}
+
+.bg{position:fixed;inset:0;z-index:-1;
+  background:
+    radial-gradient(circle at 18% 22%,rgba(0,224,200,.05) 0%,transparent 45%),
+    radial-gradient(circle at 82% 78%,rgba(255,94,156,.05) 0%,transparent 45%),
+    var(--void);}
+
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;
+  background:rgba(10,10,20,.78);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);}
+.nav-inner{max-width:1320px;margin:0 auto;padding:14px 32px;
+  display:flex;align-items:center;gap:20px;}
+.brand{display:flex;align-items:center;gap:12px;font-weight:600;}
+.brand-mark{width:34px;height:34px;border-radius:50%;
+  background:var(--abyss);border:1px solid var(--focus);position:relative;
+  display:grid;place-items:center;}
+.brand-mark::before{content:"";position:absolute;width:14px;height:14px;border-radius:50%;
+  border:1px solid var(--focus);}
+.brand-mark::after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:var(--leak);}
+.brand-text{font-family:var(--display);font-size:1.32rem;font-weight:400;letter-spacing:-.005em;}
+.nav-links{display:flex;gap:22px;margin-left:auto;}
+.nav-links a{color:var(--dim);font-size:.82rem;font-weight:500;
+  transition:color .15s;font-family:var(--mono);text-transform:lowercase;}
+.nav-links a:hover{color:var(--focus);}
+.lang-btn{padding:6px 14px;border:1px solid var(--line-strong);background:transparent;
+  color:var(--text);border-radius:999px;font-family:var(--mono);font-size:.78rem;cursor:pointer;
+  transition:all .15s;letter-spacing:.06em;}
+.lang-btn:hover{border-color:var(--focus);color:var(--focus);}
+@media(max-width:880px){.nav-links{display:none;}}
+
+section{padding:110px 32px;position:relative;}
+.wrap{max-width:1320px;margin:0 auto;}
+.eyebrow{display:inline-block;font-family:var(--mono);font-size:.74rem;
+  color:var(--focus);letter-spacing:.22em;text-transform:uppercase;
+  padding:5px 14px;border:1px solid var(--line-strong);border-radius:999px;
+  margin-bottom:24px;}
+h1{font-family:var(--display);font-size:clamp(2.8rem,7vw,6rem);
+  line-height:.98;letter-spacing:-.025em;margin-bottom:24px;font-weight:400;}
+h1 .it{font-style:italic;color:var(--focus);}
+h2{font-family:var(--display);font-size:clamp(2rem,4.6vw,3.6rem);
+  line-height:1.05;letter-spacing:-.015em;margin-bottom:14px;font-weight:400;}
+h3{font-family:var(--display);font-size:1.6rem;font-weight:400;margin-bottom:8px;}
+h4{font-family:var(--mono);font-size:.74rem;font-weight:500;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--focus);
+  margin-bottom:14px;}
+.lede{font-size:1.12rem;color:var(--dim);max-width:760px;line-height:1.7;}
+.lede em{color:var(--leak);font-style:italic;}
+.section-head{margin-bottom:48px;max-width:840px;}
+
+/* HERO */
+.hero{padding:170px 32px 80px;}
+.hero h1{max-width:1100px;}
+.hero .lede{margin-bottom:36px;font-size:1.22rem;}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;}
+.btn{padding:13px 26px;border-radius:8px;font-family:var(--mono);font-size:.84rem;
+  font-weight:500;cursor:pointer;transition:all .2s;
+  display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;letter-spacing:.04em;}
+.btn-pri{background:var(--focus);color:var(--void);}
+.btn-pri:hover{background:var(--leak);color:white;}
+.btn-sec{background:transparent;border-color:var(--line-strong);color:var(--text);}
+.btn-sec:hover{border-color:var(--focus);color:var(--focus);}
+
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:60px;
+  border:1px solid var(--line);background:var(--line);}
+@media(max-width:740px){.kpi-row{grid-template-columns:repeat(2,1fr);}}
+.kpi{padding:24px 26px;background:var(--abyss);position:relative;}
+.kpi::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:var(--focus);}
+.kpi:nth-child(2)::before{background:var(--leak);}
+.kpi:nth-child(3)::before{background:var(--shallow);}
+.kpi:nth-child(4)::before{background:var(--rest);}
+.kpi .lbl{font-family:var(--mono);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:8px;}
+.kpi .val{font-family:var(--display);font-size:2.2rem;line-height:1;}
+.kpi .delta{font-family:var(--mono);font-size:.74rem;color:var(--dim);margin-top:8px;}
+.kpi .delta.up{color:var(--signal);}.kpi .delta.dn{color:var(--leak);}
+
+/* MODULE 1 — TRACKING */
+.track-stage{margin-top:30px;background:var(--abyss);border:1px solid var(--line);border-radius:14px;padding:30px;}
+.track-row{display:grid;grid-template-columns:1fr 1.1fr;gap:30px;}
+@media(max-width:980px){.track-row{grid-template-columns:1fr;}}
+.dial{aspect-ratio:1;max-width:380px;margin:0 auto;}
+.dial svg{width:100%;height:100%;}
+.dial-center{text-anchor:middle;dominant-baseline:middle;}
+.dial-center .num{font-family:var(--display);fill:var(--focus);font-size:60px;}
+.dial-center .lbl{font-family:var(--mono);fill:var(--dim);font-size:11px;letter-spacing:3px;}
+.legend{display:flex;flex-direction:column;gap:10px;}
+.legend-item{display:grid;grid-template-columns:18px 1fr 70px 60px;gap:12px;align-items:center;
+  padding:12px 14px;background:var(--deep);border:1px solid var(--line);border-radius:8px;}
+.legend-item .swatch{width:14px;height:14px;border-radius:3px;}
+.legend-item .name{font-family:var(--display);font-size:1.05rem;color:var(--text);}
+.legend-item .name small{display:block;font-family:var(--sans);font-size:.74rem;color:var(--faint);font-style:italic;margin-top:2px;}
+.legend-item .hrs{font-family:var(--mono);font-size:.92rem;color:var(--text);text-align:right;font-weight:600;}
+.legend-item .pct{font-family:var(--mono);font-size:.74rem;color:var(--dim);text-align:right;}
+.track-day{margin-top:24px;padding-top:20px;border-top:1px solid var(--line);}
+.track-day h5{font-family:var(--mono);font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--focus);margin-bottom:14px;}
+.day-bar{height:36px;display:flex;border-radius:6px;overflow:hidden;border:1px solid var(--line);}
+.day-bar div{transition:flex .25s;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.7rem;color:var(--void);font-weight:600;}
+.day-hours{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.7rem;color:var(--faint);margin-top:6px;}
+
+/* MODULE 2 — DISTRACTION MAP */
+.leak-stage{margin-top:30px;background:var(--abyss);border:1px solid var(--line);border-radius:14px;padding:30px;}
+.leak-grid{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:80px;gap:6px;
+  margin-bottom:18px;}
+@media(max-width:780px){.leak-grid{grid-template-columns:repeat(3,1fr);}}
+.leak{padding:14px;border-radius:8px;background:var(--deep);border:1px solid var(--line);
+  cursor:pointer;transition:all .2s;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;}
+.leak.active{border-color:var(--focus);box-shadow:0 0 0 1px var(--focus);}
+.leak::before{content:"";position:absolute;left:0;bottom:0;right:0;height:3px;background:var(--leak);}
+.leak.severity-low::before{background:var(--shallow);} .leak.severity-low{}
+.leak.severity-med::before{background:var(--leak);}
+.leak.severity-high::before{background:#e07578;}
+.leak .name{font-family:var(--display);font-size:1.02rem;line-height:1.2;color:var(--text);}
+.leak .cost{font-family:var(--mono);font-size:.78rem;color:var(--leak);font-weight:600;}
+.leak.severity-low .cost{color:var(--shallow);}
+.leak.severity-high .cost{color:#e07578;}
+.leak-detail{padding:24px;background:var(--deep);border:1px solid var(--line-strong);border-radius:10px;}
+.leak-detail .top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px;margin-bottom:14px;}
+.leak-detail .leak-name{font-family:var(--display);font-size:1.6rem;font-weight:400;}
+.leak-detail .severity{font-family:var(--mono);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;
+  padding:5px 12px;border:1px solid;}
+.leak-detail .severity.high{color:#e07578;border-color:#e07578;}
+.leak-detail .severity.med{color:var(--leak);border-color:var(--leak);}
+.leak-detail .severity.low{color:var(--shallow);border-color:var(--shallow);}
+.leak-detail p{color:var(--dim);font-size:.96rem;line-height:1.7;margin-bottom:14px;}
+.leak-detail .row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+@media(max-width:600px){.leak-detail .row{grid-template-columns:1fr;}}
+.leak-stat{padding:12px;background:var(--abyss);border:1px solid var(--line);border-radius:6px;}
+.leak-stat .k{font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:4px;}
+.leak-stat .v{font-family:var(--display);font-size:1.2rem;color:var(--leak);font-weight:500;}
+.leak-detail .fix{padding:14px 16px;background:var(--abyss);border-left:3px solid var(--focus);}
+.leak-detail .fix h6{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--focus);margin-bottom:6px;}
+.leak-detail .fix p{font-family:var(--display);font-size:1.05rem;font-style:italic;color:var(--text);margin:0;line-height:1.55;}
+
+/* MODULE 3 — FOCUS ENGINE */
+.focus-stage{margin-top:30px;display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+@media(max-width:880px){.focus-stage{grid-template-columns:1fr;}}
+.focus-timer{background:var(--abyss);border:1px solid var(--line);border-radius:14px;padding:30px;text-align:center;}
+.focus-timer .mode{font-family:var(--mono);font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--focus);margin-bottom:14px;}
+.focus-timer .clock{font-family:var(--display);font-size:5rem;font-weight:400;line-height:1;letter-spacing:-.02em;color:var(--text);margin-bottom:6px;font-variant-numeric:tabular-nums;}
+.focus-timer .session-label{font-family:var(--mono);font-size:.76rem;color:var(--dim);margin-bottom:24px;letter-spacing:.06em;}
+.focus-timer .ring{margin:24px auto;width:200px;height:200px;position:relative;}
+.focus-timer .ring svg{width:100%;height:100%;transform:rotate(-90deg);}
+.focus-timer .ring circle{fill:none;stroke-width:6;}
+.focus-timer .ring .bg{stroke:var(--rim);}
+.focus-timer .ring .fg{stroke:var(--focus);transition:stroke-dashoffset .25s;}
+.focus-timer .ring-text{position:absolute;inset:0;display:grid;place-items:center;}
+.focus-timer .ring-text .pct{font-family:var(--mono);font-size:1.6rem;color:var(--focus);font-weight:600;}
+.focus-timer .ring-text .lab{font-family:var(--mono);font-size:.7rem;color:var(--dim);letter-spacing:.16em;text-transform:uppercase;margin-top:4px;}
+.focus-controls{display:flex;justify-content:center;gap:10px;margin-top:18px;flex-wrap:wrap;}
+.focus-controls button{padding:10px 22px;border:1px solid var(--line-strong);background:transparent;color:var(--text);
+  font-family:var(--mono);font-size:.82rem;cursor:pointer;border-radius:6px;letter-spacing:.06em;transition:all .15s;}
+.focus-controls button:hover{border-color:var(--focus);color:var(--focus);}
+.focus-controls button.primary{background:var(--focus);color:var(--void);border-color:var(--focus);}
+.focus-controls button.primary:hover{background:var(--leak);border-color:var(--leak);color:white;}
+.focus-presets{display:flex;justify-content:center;gap:6px;margin-top:14px;flex-wrap:wrap;}
+.focus-preset{padding:6px 12px;background:var(--deep);border:1px solid var(--line);border-radius:999px;
+  font-family:var(--mono);font-size:.74rem;color:var(--dim);cursor:pointer;}
+.focus-preset.active,.focus-preset:hover{border-color:var(--focus);color:var(--focus);background:rgba(0,224,200,.06);}
+
+.focus-method{background:var(--abyss);border:1px solid var(--line);border-radius:14px;padding:30px;}
+.focus-method h5{font-family:var(--display);font-size:1.4rem;margin-bottom:6px;}
+.focus-method .who{font-family:var(--mono);font-size:.78rem;color:var(--dim);margin-bottom:16px;}
+.focus-method p{color:var(--text);font-size:.94rem;line-height:1.7;margin-bottom:14px;}
+.focus-method ul{margin-left:18px;color:var(--dim);font-size:.88rem;}
+.focus-method ul li{margin-bottom:5px;}
+.focus-method .picker{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px;}
+.method-pick{padding:6px 12px;background:var(--deep);border:1px solid var(--line);border-radius:6px;
+  font-family:var(--mono);font-size:.74rem;color:var(--dim);cursor:pointer;}
+.method-pick.active{border-color:var(--focus);color:var(--focus);background:rgba(0,224,200,.06);}
+
+/* MODULE 4 — COGNITIVE LOAD */
+.load-stage{margin-top:30px;display:grid;grid-template-columns:1fr 1.2fr;gap:24px;}
+@media(max-width:980px){.load-stage{grid-template-columns:1fr;}}
+.load-controls{background:var(--abyss);border:1px solid var(--line);border-radius:14px;padding:24px;}
+.load-slider{padding:14px;background:var(--deep);border:1px solid var(--line);border-radius:8px;margin-bottom:12px;}
+.load-slider .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.load-slider .lbl{font-family:var(--display);font-size:1.04rem;}
+.load-slider .val{font-family:var(--mono);font-size:.92rem;color:var(--focus);font-weight:600;}
+.load-slider input[type=range]{-webkit-appearance:none;width:100%;height:4px;
+  background:var(--rim);border-radius:2px;outline:none;}
+.load-slider input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;background:var(--focus);border-radius:50%;cursor:pointer;}
+.load-slider .scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.7rem;color:var(--faint);margin-top:4px;}
+.load-readout{background:var(--abyss);border:1px solid var(--line);border-radius:14px;padding:30px;display:flex;flex-direction:column;}
+.gauge{margin:0 auto;width:240px;height:140px;position:relative;}
+.gauge svg{width:100%;height:100%;}
+.gauge-needle{transform-origin:120px 120px;transition:transform .4s cubic-bezier(.4,0,.2,1);}
+.gauge-readout{text-align:center;margin-top:20px;}
+.gauge-readout .num{font-family:var(--display);font-size:3.2rem;line-height:1;}
+.gauge-readout .lbl{font-family:var(--mono);font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-top:6px;}
+.gauge-readout .verdict{font-family:var(--display);font-size:1.4rem;font-style:italic;margin-top:14px;}
+.load-symptoms{margin-top:20px;padding-top:18px;border-top:1px solid var(--line);}
+.load-symptoms h6{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--leak);margin-bottom:10px;}
+.load-symptoms ul{margin-left:18px;color:var(--dim);font-size:.88rem;}
+.load-symptoms ul li{margin-bottom:5px;}
+
+/* MODULE 5 — AI GUIDANCE */
+.guide-stage{margin-top:30px;background:var(--abyss);border:1px solid var(--line);border-radius:14px;padding:30px;}
+.guide-context{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px;}
+@media(max-width:780px){.guide-context{grid-template-columns:repeat(2,1fr);}}
+.guide-pick{padding:14px;background:var(--deep);border:1px solid var(--line);border-radius:8px;}
+.guide-pick label{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:8px;}
+.guide-pick select{width:100%;padding:8px 10px;background:var(--abyss);border:1px solid var(--line-strong);border-radius:6px;color:var(--text);font-family:var(--display);font-size:1.05rem;outline:none;}
+.guide-output{padding:30px;background:linear-gradient(135deg,var(--deep),var(--abyss));border:1px solid var(--line-strong);border-radius:12px;}
+.guide-output .label{font-family:var(--mono);font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--focus);margin-bottom:14px;}
+.guide-output .recommendation{font-family:var(--display);font-size:1.6rem;font-style:italic;line-height:1.4;color:var(--text);margin-bottom:18px;}
+.guide-output .rationale{color:var(--dim);font-size:.96rem;line-height:1.7;margin-bottom:18px;}
+.guide-output .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+@media(max-width:600px){.guide-output .actions{grid-template-columns:1fr;}}
+.guide-action{padding:14px;background:var(--abyss);border:1px solid var(--line);border-radius:8px;border-top:3px solid var(--focus);}
+.guide-action .num{font-family:var(--mono);font-size:.7rem;color:var(--focus);letter-spacing:.16em;}
+.guide-action .what{font-family:var(--display);font-size:1.05rem;margin:4px 0 6px;}
+.guide-action .why{font-size:.82rem;color:var(--dim);line-height:1.55;}
+
+/* STRIPS */
+.strip{padding:74px 32px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,var(--abyss),var(--void));}
+.strip-quote{font-family:var(--display);font-size:clamp(1.7rem,3.4vw,2.8rem);
+  font-style:italic;text-align:center;max-width:980px;margin:0 auto;
+  line-height:1.32;letter-spacing:-.015em;}
+.strip-quote .accent{color:var(--focus);font-style:normal;}
+.strip-attr{text-align:center;font-family:var(--mono);font-size:.74rem;
+  color:var(--faint);margin-top:20px;letter-spacing:.16em;text-transform:uppercase;}
+
+footer{padding:74px 32px 36px;border-top:1px solid var(--line);background:var(--abyss);}
+.foot-grid{max-width:1320px;margin:0 auto;
+  display:grid;grid-template-columns:2fr repeat(3,1fr);gap:32px;}
+@media(max-width:740px){.foot-grid{grid-template-columns:1fr 1fr;}}
+.foot-col h5{font-family:var(--mono);font-size:.7rem;color:var(--faint);
+  letter-spacing:.16em;text-transform:uppercase;margin-bottom:14px;}
+.foot-col a{display:block;padding:5px 0;color:var(--dim);font-size:.86rem;transition:color .15s;}
+.foot-col a:hover{color:var(--focus);}
+.foot-bot{max-width:1320px;margin:32px auto 0;padding-top:22px;
+  border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  font-family:var(--mono);font-size:.74rem;color:var(--faint);}
+
+.fadeup{opacity:0;transform:translateY(18px);transition:opacity .8s,transform .8s;}
+.fadeup.in{opacity:1;transform:translateY(0);}
+*::-webkit-scrollbar{width:8px;height:8px;}
+*::-webkit-scrollbar-track{background:var(--void);}
+*::-webkit-scrollbar-thumb{background:var(--rim);border-radius:4px;}
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="#" class="brand">
+      <div class="brand-mark"></div>
+      <div class="brand-text" data-en="Attention OS" data-zh="注意力 OS"></div>
+    </a>
+    <div class="nav-links">
+      <a href="#tracking" data-en="tracking" data-zh="追踪"></a>
+      <a href="#leaks" data-en="leaks" data-zh="泄漏"></a>
+      <a href="#focus" data-en="focus" data-zh="专注"></a>
+      <a href="#load" data-en="load" data-zh="负荷"></a>
+      <a href="#guidance" data-en="guidance" data-zh="指引"></a>
+    </div>
+    <button class="lang-btn" id="lang-btn">中文</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div class="eyebrow">
+      <span data-en="MEASURE & CONTROL HUMAN ATTENTION" data-zh="测量与掌控人类注意力"></span>
+    </div>
+    <h1>
+      <span data-en="Attention is the <span class='it'>scarcest</span> resource you own." data-zh="注意力是你拥有的<span class='it'>最稀缺</span>的资源。"></span>
+    </h1>
+    <p class="lede">
+      <span data-en="A 16-waking-hour day is finite. Most of it leaks: into apps, into anxieties, into other people's emergencies. Five modules — track where it goes, find the leaks, run a focus session, measure the load, get an allocation recommendation. Treat attention <em>like the budget it is</em>." data-zh="一天 16 小时清醒时间是有限的。大部分都在泄漏：流入应用、流入焦虑、流入他人的紧急事项。五个模块 —— 追踪它流向何处、找出泄漏、运行专注会话、测量负荷、获取分配建议。把注意力当作<em>它本就是的预算</em>来对待。"></span>
+    </p>
+    <div class="cta-row">
+      <a href="#tracking" class="btn btn-pri"><span data-en="Open the OS" data-zh="打开 OS"></span> →</a>
+      <a href="#focus" class="btn btn-sec"><span data-en="Start a focus session" data-zh="开始专注会话"></span></a>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi"><div class="lbl" data-en="Deep work / day" data-zh="深度工作 / 天"></div><div class="val display">3.2h</div><div class="delta up">+0.4h ▲ vs last week</div></div>
+      <div class="kpi"><div class="lbl" data-en="Distractions / day" data-zh="分心 / 天"></div><div class="val display">87</div><div class="delta dn">+12 ▼ vs last week</div></div>
+      <div class="kpi"><div class="lbl" data-en="Avg session" data-zh="平均会话"></div><div class="val display">22m</div><div class="delta up">+4m ▲</div></div>
+      <div class="kpi"><div class="lbl" data-en="Cognitive load" data-zh="认知负荷"></div><div class="val display">62%</div><div class="delta dn">↑ moderate</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="strip">
+  <div class="wrap">
+    <p class="strip-quote">
+      <span data-en="What you give your <span class='accent'>attention</span> to,<br>you give your <span class='accent'>life</span> to." data-zh="你把<span class='accent'>注意力</span>给了什么，<br>就把<span class='accent'>生命</span>给了什么。"></span>
+    </p>
+    <p class="strip-attr" data-en="— Attention OS · Premise" data-zh="— 注意力 OS · 前提"></p>
+  </div>
+</section>
+
+<!-- MODULE 1 — TRACKING -->
+<section id="tracking">
+  <div class="wrap">
+    <div class="section-head">
+      <h4>Module 01 · <span data-en="Attention Tracking" data-zh="注意力追踪"></span></h4>
+      <h2><span data-en="Where the 16 hours actually go." data-zh="那 16 小时究竟去了哪里。"></span></h2>
+      <p class="lede"><span data-en="A typical knowledge worker's day, broken into seven categories — deep work, shallow work, communication, social media, content consumption, transit, rest. Most are surprised by the breakdown. Some are devastated." data-zh="一位典型知识工作者的一天，分为七类 —— 深度工作、浅度工作、沟通、社交媒体、内容消费、通勤、休息。多数人对这份分解感到惊讶。一些人则受到打击。"></span></p>
+    </div>
+
+    <div class="track-stage">
+      <div class="track-row">
+        <div>
+          <div class="dial">
+            <svg viewBox="0 0 200 200" id="dial-svg"></svg>
+          </div>
+          <div class="track-day">
+            <h5 data-en="Hour-by-hour timeline" data-zh="小时级时间线"></h5>
+            <div class="day-bar" id="day-bar"></div>
+            <div class="day-hours"><span>06</span><span>09</span><span>12</span><span>15</span><span>18</span><span>21</span><span>00</span></div>
+          </div>
+        </div>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 2 — LEAKS -->
+<section id="leaks" style="background:linear-gradient(180deg,var(--void),var(--abyss),var(--void));">
+  <div class="wrap">
+    <div class="section-head">
+      <h4>Module 02 · <span data-en="Distraction Map" data-zh="分心地图"></span></h4>
+      <h2><span data-en="Attention does not vanish. It leaks." data-zh="注意力不会消失。它在泄漏。"></span></h2>
+      <p class="lede"><span data-en="Twelve common leaks, sized by typical hourly cost. Click one to see its mechanism, its time toll, the cognitive cost of recovery, and the single intervention that closes the leak — measured against actual studies of switching cost." data-zh="十二个常见泄漏，按典型每小时成本排序。点击其一以查看其机制、时间消耗、恢复的认知成本，以及关闭它的单一干预措施 —— 基于真实切换成本研究测量。"></span></p>
+    </div>
+
+    <div class="leak-stage">
+      <div class="leak-grid" id="leak-grid"></div>
+      <div class="leak-detail" id="leak-detail"></div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 3 — FOCUS -->
+<section id="focus">
+  <div class="wrap">
+    <div class="section-head">
+      <h4>Module 03 · <span data-en="Focus Engine" data-zh="专注引擎"></span></h4>
+      <h2><span data-en="A timer is a contract with yourself." data-zh="一个计时器，是与自己签的合同。"></span></h2>
+      <p class="lede"><span data-en="Pick a method (Pomodoro, 90-minute Ultradian, Deep Work block, Flowtime). Press start. The timer fills the ring. The contract begins." data-zh="选择一种方法（番茄、90 分钟超日、深度工作、Flowtime）。按下开始。计时器填满圆环。合同开始。"></span></p>
+    </div>
+
+    <div class="focus-stage">
+      <div class="focus-timer">
+        <div class="mode" id="focus-mode">POMODORO · WORK</div>
+        <div class="ring">
+          <svg viewBox="0 0 100 100">
+            <circle class="bg" cx="50" cy="50" r="46"/>
+            <circle class="fg" id="ring-fg" cx="50" cy="50" r="46" stroke-dasharray="289" stroke-dashoffset="289"/>
+          </svg>
+          <div class="ring-text">
+            <div>
+              <div class="pct" id="ring-pct">100%</div>
+              <div class="lab" data-en="remaining" data-zh="剩余"></div>
+            </div>
+          </div>
+        </div>
+        <div class="clock display" id="clock">25:00</div>
+        <div class="session-label" id="session-label" data-en="Session 1 / 4" data-zh="会话 1 / 4"></div>
+        <div class="focus-presets" id="focus-presets"></div>
+        <div class="focus-controls">
+          <button class="primary" id="focus-start"><span data-en="Start" data-zh="开始"></span></button>
+          <button id="focus-reset"><span data-en="Reset" data-zh="重置"></span></button>
+          <button id="focus-skip"><span data-en="Skip" data-zh="跳过"></span></button>
+        </div>
+      </div>
+
+      <div class="focus-method">
+        <div class="picker" id="method-picker"></div>
+        <div id="method-detail"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="strip">
+  <div class="wrap">
+    <p class="strip-quote">
+      <span data-en="Every interruption costs <span class='accent'>twenty-three minutes</span><br>to fully recover." data-zh="每次中断要付出<span class='accent'>二十三分钟</span><br>才能完全恢复。"></span>
+    </p>
+    <p class="strip-attr" data-en="— Mark, Gudith & Klocke · 2008" data-zh="— Mark, Gudith & Klocke · 2008"></p>
+  </div>
+</section>
+
+<!-- MODULE 4 — LOAD -->
+<section id="load">
+  <div class="wrap">
+    <div class="section-head">
+      <h4>Module 04 · <span data-en="Cognitive Load Model" data-zh="认知负荷模型"></span></h4>
+      <h2><span data-en="When the mind runs hot." data-zh="当大脑在过热运行。"></span></h2>
+      <p class="lede"><span data-en="Cognitive load is the working memory you're consuming right now. Sweller's model has three components — intrinsic (the task itself), extraneous (clutter), germane (deep learning). The gauge sums them, weighted, into a single readout. Above 80 you stop learning; above 95 you start making errors." data-zh="认知负荷是你此刻正在消耗的工作记忆。Sweller 的模型分三个组件 —— 内在（任务本身）、外在（噪声）、生成（深度学习）。仪表将三者加权合成为单一读数。80 以上你停止学习；95 以上你开始出错。"></span></p>
+    </div>
+
+    <div class="load-stage">
+      <div class="load-controls">
+        <div class="load-slider">
+          <div class="top"><span class="lbl" data-en="Intrinsic load" data-zh="内在负荷"></span><span class="val" id="li-val">5</span></div>
+          <input type="range" id="li" min="0" max="10" step="1" value="5">
+          <div class="scale"><span data-en="trivial" data-zh="琐碎"></span><span data-en="hard problem" data-zh="难题"></span></div>
+        </div>
+        <div class="load-slider">
+          <div class="top"><span class="lbl" data-en="Extraneous load" data-zh="外在负荷"></span><span class="val" id="le-val">3</span></div>
+          <input type="range" id="le" min="0" max="10" step="1" value="3">
+          <div class="scale"><span data-en="zero clutter" data-zh="零干扰"></span><span data-en="open plan office" data-zh="开放办公"></span></div>
+        </div>
+        <div class="load-slider">
+          <div class="top"><span class="lbl" data-en="Germane load" data-zh="生成负荷"></span><span class="val" id="lg-val">4</span></div>
+          <input type="range" id="lg" min="0" max="10" step="1" value="4">
+          <div class="scale"><span data-en="passive" data-zh="被动"></span><span data-en="deep encoding" data-zh="深度编码"></span></div>
+        </div>
+        <div class="load-slider">
+          <div class="top"><span class="lbl" data-en="Sleep debt (hours)" data-zh="睡眠债（小时）"></span><span class="val" id="lsd-val">1</span></div>
+          <input type="range" id="lsd" min="0" max="6" step="0.5" value="1">
+          <div class="scale"><span data-en="rested" data-zh="充分休息"></span><span data-en="depleted" data-zh="耗尽"></span></div>
+        </div>
+        <div class="load-slider">
+          <div class="top"><span class="lbl" data-en="Hours since last break" data-zh="距上次休息小时"></span><span class="val" id="lhr-val">1.5</span></div>
+          <input type="range" id="lhr" min="0" max="6" step="0.5" value="1.5">
+          <div class="scale"><span data-en="just rested" data-zh="刚休息"></span><span data-en="grinding" data-zh="持续磨损"></span></div>
+        </div>
+      </div>
+
+      <div class="load-readout">
+        <div class="gauge">
+          <svg viewBox="0 0 240 140">
+            <path d="M 20 120 A 100 100 0 0 1 220 120" fill="none" stroke="#23264f" stroke-width="14" stroke-linecap="round"/>
+            <path d="M 20 120 A 100 100 0 0 1 220 120" fill="none" stroke="url(#gaugeGrad)" stroke-width="14" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" id="gauge-fill"/>
+            <defs>
+              <linearGradient id="gaugeGrad" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0%" stop-color="#5ee2a0"/>
+                <stop offset="60%" stop-color="#ffd166"/>
+                <stop offset="100%" stop-color="#ff5e9c"/>
+              </linearGradient>
+            </defs>
+            <line class="gauge-needle" id="gauge-needle" x1="120" y1="120" x2="120" y2="35" stroke="#e8eaf6" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="120" cy="120" r="6" fill="#0a0a14" stroke="#e8eaf6" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="gauge-readout">
+          <div class="num" id="load-num" style="color:var(--shallow);">62</div>
+          <div class="lbl" data-en="cognitive load (0-100)" data-zh="认知负荷 (0-100)"></div>
+          <div class="verdict" id="load-verdict" style="color:var(--shallow);">—</div>
+        </div>
+        <div class="load-symptoms">
+          <h6 data-en="Likely symptoms at this level" data-zh="此水平下的可能症状"></h6>
+          <ul id="load-symptoms-list"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 5 — GUIDANCE -->
+<section id="guidance" style="background:linear-gradient(180deg,var(--void),var(--abyss),var(--void));">
+  <div class="wrap">
+    <div class="section-head">
+      <h4>Module 05 · <span data-en="AI Guidance" data-zh="AI 指引"></span></h4>
+      <h2><span data-en="What you should do with the next hour." data-zh="接下来这一小时，你该做什么。"></span></h2>
+      <p class="lede"><span data-en="Tell the engine your current state. It cross-references the load model, the leak map, and circadian timing to recommend exactly what kind of attention this hour can profitably hold — and what kind it absolutely cannot." data-zh="告诉引擎你当前的状态。它会交叉参照负荷模型、泄漏地图与昼夜节律时序，建议你接下来一小时能够有效承担的注意力类型 —— 以及绝对不能承担的类型。"></span></p>
+    </div>
+
+    <div class="guide-stage">
+      <div class="guide-context">
+        <div class="guide-pick">
+          <label data-en="Time of day" data-zh="一天中的时间"></label>
+          <select id="g-time">
+            <option value="morning" data-en="Morning (peak)" data-zh="清晨（高峰）"></option>
+            <option value="midmorning" data-en="Mid-morning" data-zh="上午"></option>
+            <option value="afternoon" data-en="Afternoon (dip)" data-zh="下午（低谷）"></option>
+            <option value="evening" data-en="Evening" data-zh="傍晚"></option>
+            <option value="late" data-en="Late night" data-zh="深夜"></option>
+          </select>
+        </div>
+        <div class="guide-pick">
+          <label data-en="Energy level" data-zh="精力水平"></label>
+          <select id="g-energy">
+            <option value="high" data-en="High" data-zh="高"></option>
+            <option value="medium" selected data-en="Medium" data-zh="中"></option>
+            <option value="low" data-en="Low" data-zh="低"></option>
+          </select>
+        </div>
+        <div class="guide-pick">
+          <label data-en="Recent task" data-zh="最近任务"></label>
+          <select id="g-recent">
+            <option value="meeting" data-en="Meeting heavy" data-zh="会议密集"></option>
+            <option value="deep" data-en="Just finished deep work" data-zh="刚完成深度工作"></option>
+            <option value="comms" data-en="Inbox / messages" data-zh="收件箱 / 消息"></option>
+            <option value="rest" data-en="Just rested" data-zh="刚休息"></option>
+          </select>
+        </div>
+        <div class="guide-pick">
+          <label data-en="Available time" data-zh="可用时间"></label>
+          <select id="g-time-avail">
+            <option value="15">15 <span data-en="min" data-zh="分钟"></span></option>
+            <option value="45" selected>45 <span data-en="min" data-zh="分钟"></span></option>
+            <option value="90">90 <span data-en="min" data-zh="分钟"></span></option>
+            <option value="180">3 <span data-en="hours" data-zh="小时"></span></option>
+          </select>
+        </div>
+      </div>
+
+      <div class="guide-output" id="guide-output"></div>
+    </div>
+  </div>
+</section>
+
+<section class="strip">
+  <div class="wrap">
+    <p class="strip-quote">
+      <span data-en="The longest you ever had to <span class='accent'>focus</span><br>was the day you decided to <span class='accent'>start</span>." data-zh="你能<span class='accent'>专注</span>的最长时间，<br>是你决定<span class='accent'>开始</span>的那一天。"></span>
+    </p>
+    <p class="strip-attr" data-en="— Attention OS · Coda" data-zh="— 注意力 OS · 尾声"></p>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-grid">
+    <div class="foot-col">
+      <div class="brand" style="margin-bottom:18px;">
+        <div class="brand-mark"></div>
+        <div class="brand-text" data-en="Attention OS" data-zh="注意力 OS"></div>
+      </div>
+      <p style="color:var(--dim);font-size:.92rem;max-width:320px;line-height:1.7;" data-en="A system to measure and control attention. Part of the Psyverse portfolio — instruments for thinking at planetary scale." data-zh="一套测量并掌控注意力的系统。Psyverse 矩阵的一员 —— 面向行星尺度思考的工具。"></p>
+    </div>
+    <div class="foot-col">
+      <h5 data-en="Modules" data-zh="模块"></h5>
+      <a href="#tracking" data-en="Tracking" data-zh="追踪"></a>
+      <a href="#leaks" data-en="Distraction Map" data-zh="分心地图"></a>
+      <a href="#focus" data-en="Focus Engine" data-zh="专注引擎"></a>
+      <a href="#load" data-en="Cognitive Load" data-zh="认知负荷"></a>
+      <a href="#guidance" data-en="AI Guidance" data-zh="AI 指引"></a>
+    </div>
+    <div class="foot-col">
+      <h5 data-en="Sister Sites" data-zh="姊妹站点"></h5>
+      <a href="https://sim.psyverse.fun" data-en="Simulation Universe" data-zh="模拟宇宙"></a>
+      <a href="https://market.psyverse.fun" data-en="Intelligence Market" data-zh="智识市场"></a>
+      <a href="https://truth.psyverse.fun" data-en="Truth Engine" data-zh="真理引擎"></a>
+      <a href="https://mindatlas.psyverse.fun" data-en="Atlas of Mind" data-zh="思维之图"></a>
+    </div>
+    <div class="foot-col">
+      <h5 data-en="Network" data-zh="网络"></h5>
+      <a href="https://psyverse.fun">Psyverse</a>
+      <a href="https://github.com/gewenbo888/attention-os">GitHub</a>
+      <a href="mailto:gewenbo84@gmail.com">Contact</a>
+    </div>
+  </div>
+  <div class="foot-bot">
+    <span>© 2026 Psyverse · Attention OS</span>
+    <span data-en="Built by Gewenbo · v1.0" data-zh="Gewenbo 制作 · v1.0"></span>
+  </div>
+</footer>
+
+<script>
+/* ════════════════════════ DATA ════════════════════════ */
+
+const CATEGORIES = [
+  { id:'deep', name:{en:'Deep work', zh:'深度工作'}, sub:{en:'uninterrupted, hard cognition', zh:'不间断的高强度认知'}, hours:3.2, color:'#00e0c8' },
+  { id:'shallow', name:{en:'Shallow work', zh:'浅度工作'}, sub:{en:'admin, email, easy tasks', zh:'行政、邮件、简单任务'}, hours:2.8, color:'#ffd166' },
+  { id:'comms', name:{en:'Communication', zh:'沟通'}, sub:{en:'meetings, calls, slack', zh:'会议、通话、Slack'}, hours:2.4, color:'#7fb6e0' },
+  { id:'social', name:{en:'Social media', zh:'社交媒体'}, sub:{en:'feeds, scrolling', zh:'信息流、滑动'}, hours:1.8, color:'#ff5e9c' },
+  { id:'consume', name:{en:'Content consumption', zh:'内容消费'}, sub:{en:'video, news, reading', zh:'视频、新闻、阅读'}, hours:2.1, color:'#a78bfa' },
+  { id:'transit', name:{en:'Transit & errands', zh:'通勤与杂事'}, sub:{en:'commute, chores', zh:'通勤、家务'}, hours:1.7, color:'#5ee2a0' },
+  { id:'rest', name:{en:'Rest & recovery', zh:'休息与恢复'}, sub:{en:'meals, walks, sleep prep', zh:'用餐、散步、睡前'}, hours:2.0, color:'#9095b5' },
+];
+
+const LEAKS = [
+  { id:'notif', name:{en:'Push notifications', zh:'推送通知'}, severity:'high', cost:23, costUnit:'min',
+    desc:{en:'Each notification fragments your attention. The cost is not the seconds spent reading it — it\'s the recovery time after.', zh:'每条通知都碎裂你的注意力。代价不是你读它花的几秒 —— 而是之后的恢复时间。'},
+    stats:[{k:'Time toll/day',kZh:'每日时间',v:'~90 min'},{k:'Recovery cost',kZh:'恢复成本',v:'23 min/event'},{k:'Loss in IQ',kZh:'IQ 损失',v:'~10 pts'}],
+    fix:{en:'Disable all non-human notifications by default. Whitelist 3.', zh:'默认禁用所有非人类通知。仅白名单 3 个。'}, },
+  { id:'tabs', name:{en:'30+ open tabs', zh:'30+ 个标签页'}, severity:'med', cost:14, costUnit:'min',
+    desc:{en:'Open tabs are a visual to-do list that screams. Working memory pretends to ignore them; it cannot.', zh:'打开的标签是个尖叫着的视觉待办列表。工作记忆假装忽略，但做不到。'},
+    stats:[{k:'Time toll/day',kZh:'每日时间',v:'~50 min'},{k:'Decision fatigue',kZh:'决策疲劳',v:'+30%'},{k:'Avg per tab',kZh:'每标签均时',v:'< 4 min focus'}],
+    fix:{en:'Close to ≤ 5 tabs per workspace. Bookmark the rest.', zh:'每工作区关至 ≤ 5 个标签。其余加书签。'} },
+  { id:'feed', name:{en:'Infinite feed', zh:'无限信息流'}, severity:'high', cost:42, costUnit:'min',
+    desc:{en:'Engineered to never reach a stopping cue. Replaces a thousand small natural endings with zero.', zh:'被设计为永远无停止线索。用零取代了一千个自然结束点。'},
+    stats:[{k:'Time toll/day',kZh:'每日时间',v:'~150 min'},{k:'Sleep impact',kZh:'睡眠影响',v:'-23 min'},{k:'Mood lift',kZh:'情绪提升',v:'~0%'}],
+    fix:{en:'Move social apps off home screen. Set a hard 20-min daily cap.', zh:'将社交应用从首屏移除。设硬性 20 分钟每日上限。'} },
+  { id:'meetings', name:{en:'Excess meetings', zh:'过量会议'}, severity:'high', cost:28, costUnit:'min',
+    desc:{en:'A meeting fragments the day. Even 30-min ones poison the 90-min blocks around them by making them too short for deep work.', zh:'会议把一天切碎。即便 30 分钟的会议，也会让前后的 90 分钟时段太短，无法做深度工作。'},
+    stats:[{k:'Time toll/day',kZh:'每日时间',v:'~120 min'},{k:'Block destruction',kZh:'块状破坏',v:'2-3 hr/day'},{k:'Useful fraction',kZh:'有效比例',v:'~40%'}],
+    fix:{en:'Block 2 × 90-min focus windows daily. Decline anything that lands inside.', zh:'每天预留 2 × 90 分钟专注窗口。落入其内的会议一律拒绝。'} },
+  { id:'context', name:{en:'Context switching', zh:'上下文切换'}, severity:'high', cost:25, costUnit:'min',
+    desc:{en:'Every switch costs reload time. Your brain is not a computer — it does not page-fault gracefully.', zh:'每次切换都耗费重新加载时间。大脑不是计算机 —— 它不会优雅地处理缺页中断。'},
+    stats:[{k:'Time toll/day',kZh:'每日时间',v:'~80 min'},{k:'Switches/day',kZh:'每日切换',v:'~2,500'},{k:'Cost per switch',kZh:'每次成本',v:'~25 sec'}],
+    fix:{en:'Batch similar tasks. One context per 90-minute block.', zh:'相似任务分批处理。每 90 分钟时段保持单一上下文。'} },
+  { id:'email', name:{en:'Inbox checking', zh:'查邮箱'}, severity:'med', cost:11, costUnit:'min',
+    desc:{en:'Each "quick check" generates 4-7 minutes of replies, anxieties, and re-priming.', zh:'每次"快速查看"产生 4-7 分钟的回复、焦虑、重新启动。'},
+    stats:[{k:'Time toll/day',kZh:'每日时间',v:'~70 min'},{k:'Checks/day',kZh:'每日次数',v:'~30'},{k:'Truly urgent',kZh:'真正紧急',v:'< 5%'}],
+    fix:{en:'Process inbox 2× daily. Close it the rest of the day.', zh:'每天处理收件箱 2 次。其余时间关闭。'} },
+  { id:'multi', name:{en:'Multitasking myth', zh:'多任务神话'}, severity:'med', cost:20, costUnit:'min',
+    desc:{en:'Multitasking is fast switching with errors. You do both tasks 40% slower and 50% worse.', zh:'多任务是带错误的快速切换。你做这两件事都慢 40%、差 50%。'},
+    stats:[{k:'Speed loss',kZh:'速度损失',v:'-40%'},{k:'Error rate',kZh:'错误率',v:'+50%'},{k:'Felt productivity',kZh:'感受生产力',v:'+25%'}],
+    fix:{en:'One window. One task. One playlist. Until done.', zh:'一个窗口。一项任务。一个歌单。直到完成。'} },
+  { id:'phone', name:{en:'Phone-in-pocket', zh:'兜里的手机'}, severity:'med', cost:8, costUnit:'min',
+    desc:{en:'Mere presence of your phone, even powered off, reduces working memory capacity by ~10%.', zh:'手机仅仅在场，即便关机，也会让工作记忆容量降低约 10%。'},
+    stats:[{k:'WM reduction',kZh:'工作记忆下降',v:'~10%'},{k:'Avg pickups/day',kZh:'每日拿起',v:'~110'},{k:'Avg session',kZh:'平均会话',v:'~3 min'}],
+    fix:{en:'Phone in another room while working. Even a drawer beats a pocket.', zh:'工作时把手机放另一房间。哪怕抽屉也比口袋好。'} },
+  { id:'sleep', name:{en:'Sleep deprivation', zh:'睡眠剥夺'}, severity:'high', cost:60, costUnit:'min',
+    desc:{en:'One hour short = roughly the cognitive cost of one beer. Two hours short = drunk-driver level.', zh:'少睡 1 小时 ≈ 一杯啤酒的认知成本。少睡 2 小时 ≈ 酒驾水平。'},
+    stats:[{k:'Per hour debt',kZh:'每小时债',v:'-7% perf'},{k:'After 4 nights',kZh:'4 晚后',v:'unrecoverable'},{k:'Naps fix',kZh:'小睡修复',v:'~30%'}],
+    fix:{en:'Sleep is not a tax — it is the system. 7-9 hr.', zh:'睡眠不是税 —— 它就是系统。7-9 小时。'} },
+  { id:'sugar', name:{en:'Sugar / glucose crash', zh:'糖 / 血糖崩溃'}, severity:'low', cost:30, costUnit:'min',
+    desc:{en:'A glucose spike → crash kills the next 30-90 minutes of focus. Cognition is metabolism.', zh:'血糖飙升 → 崩溃，杀死接下来 30-90 分钟的专注。认知就是代谢。'},
+    stats:[{k:'Crash window',kZh:'崩溃窗口',v:'30-90 min'},{k:'Affected tasks',kZh:'受影响任务',v:'all complex'},{k:'Felt sleepy',kZh:'感到困倦',v:'almost always'}],
+    fix:{en:'Protein + fiber meals. No mid-task snacking.', zh:'蛋白质 + 纤维餐。任务中不进零食。'} },
+  { id:'noise', name:{en:'Variable noise', zh:'可变噪声'}, severity:'low', cost:12, costUnit:'min',
+    desc:{en:'Voices and unpredictable sounds tax the brain. Steady noise (white, brown, café hum) is fine.', zh:'人声与不可预测的声音消耗大脑。稳定噪声（白噪声、棕噪声、咖啡馆嗡嗡）反而无害。'},
+    stats:[{k:'Reading speed',kZh:'阅读速度',v:'-30% in voices'},{k:'WM in noise',kZh:'噪声中工作记忆',v:'-20%'},{k:'Steady-noise tasks',kZh:'稳定噪声任务',v:'+5%'}],
+    fix:{en:'Noise-cancelling headphones. Brown noise on a loop.', zh:'降噪耳机。棕噪声循环播放。'} },
+  { id:'worry', name:{en:'Background worry', zh:'背景焦虑'}, severity:'med', cost:18, costUnit:'min',
+    desc:{en:'An unresolved worry runs a background thread. Most of your "distractibility" is this thread.', zh:'未解决的焦虑在后台运行一条线程。你"易分心"的大部分，正是这条线程。'},
+    stats:[{k:'Bg CPU',kZh:'后台占用',v:'~20%'},{k:'Effect on sleep',kZh:'对睡眠影响',v:'-30 min'},{k:'Resolved by writing',kZh:'通过书写解决',v:'~70%'}],
+    fix:{en:'Write the worry down with a "what would I do?" line. The thread closes.', zh:'把焦虑写下来，附上"我会怎么做？"一行。线程随之关闭。'} },
+];
+
+const METHODS = [
+  { id:'pomodoro', name:{en:'Pomodoro', zh:'番茄工作法'}, who:{en:'Francesco Cirillo · 1980s', zh:'Francesco Cirillo · 1980 年代'},
+    work:25, brk:5, longBrk:15, cycles:4,
+    desc:{en:'25 minutes of focused work, then 5 minutes break. After 4 cycles, take a longer 15-minute break. The shortest viable focus contract.', zh:'25 分钟专注工作，然后 5 分钟休息。4 个周期后，取一次 15 分钟长休。可执行的最短专注合同。'},
+    pros:{en:['Low activation energy','Visible progress','Easy to recover from interruption'], zh:['启动能量低','进度可见','中断后易恢复']} },
+  { id:'ultradian', name:{en:'90-min Ultradian', zh:'90 分钟超日'}, who:{en:'Nathan Kleitman · 1960s', zh:'Nathan Kleitman · 1960 年代'},
+    work:90, brk:20, longBrk:30, cycles:3,
+    desc:{en:'The brain runs in ~90-minute cycles of arousal and recovery. Match your work blocks to this rhythm. 90 on, 20 off.', zh:'大脑以约 90 分钟为周期在唤醒与恢复中运行。让你的工作块与此节律匹配。90 工作，20 休息。'},
+    pros:{en:['Aligned with biological rhythm','Allows real depth','Sustainable across full day'], zh:['与生物节律对齐','允许真正深入','全天可持续']} },
+  { id:'deepwork', name:{en:'Deep Work block', zh:'深度工作块'}, who:{en:'Cal Newport · 2016', zh:'Cal Newport · 2016'},
+    work:120, brk:30, longBrk:45, cycles:2,
+    desc:{en:'Two 2-hour deep work blocks per day, scheduled in the morning. Rest of the day is anything else. Maximizes time spent in flow.', zh:'每天两个 2 小时深度工作块，安排在清晨。当日剩余时间用于其他事务。最大化沉浸时间。'},
+    pros:{en:['Maximum depth per day','Compatible with meeting-heavy roles','Forces priority clarity'], zh:['每日最大深度','与会议密集角色兼容','强制优先级清晰']} },
+  { id:'flowtime', name:{en:'Flowtime', zh:'Flowtime'}, who:{en:'Zoë Read-Bivens · 2017', zh:'Zoë Read-Bivens · 2017'},
+    work:0, brk:0, longBrk:0, cycles:0,
+    desc:{en:'Variable-length blocks. Start a session; stop when natural fatigue arrives. Track timing for your own data. Best for unpredictable work.', zh:'可变长度的工作块。开始会话；自然疲劳到来时停止。记录时间作为自己的数据。最适合不可预测的工作。'},
+    pros:{en:['No artificial interruption of flow','Builds self-knowledge','Adapts to task type'], zh:['不人为中断心流','建立自我认知','适应任务类型']} },
+];
+
+/* ════════════════════════ I18N ════════════════════════ */
+function isZh(){ return document.body.classList.contains('zh'); }
+function applyLang(lang){
+  document.body.classList.toggle('zh', lang==='zh');
+  localStorage.setItem('ao-lang', lang);
+  document.documentElement.lang = lang==='zh' ? 'zh-CN' : 'en';
+  document.getElementById('lang-btn').textContent = lang==='zh' ? 'EN' : '中文';
+  document.querySelectorAll('[data-en], [data-zh]').forEach(el=>{
+    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') return;
+    const txt = lang==='zh' ? el.getAttribute('data-zh') : el.getAttribute('data-en');
+    if (txt != null) el.innerHTML = txt;
+  });
+  document.querySelectorAll('option[data-en], option[data-zh]').forEach(o=>{
+    o.textContent = lang==='zh' ? (o.getAttribute('data-zh') || o.textContent) : (o.getAttribute('data-en') || o.textContent);
+  });
+  renderTracking(); renderLeaks(); renderLeakDetail(curLeak); renderMethods(); renderMethodDetail(curMethod); renderLoad(); renderGuide();
+}
+document.getElementById('lang-btn').onclick=()=>applyLang(isZh()?'en':'zh');
+
+/* ════════════════════════ MODULE 1 — TRACKING ════════════════════════ */
+function renderTracking(){
+  const lang = isZh()?'zh':'en';
+  const total = CATEGORIES.reduce((a,c)=>a+c.hours,0);
+  // Donut SVG
+  const svg = document.getElementById('dial-svg');
+  let html = '';
+  let acc = 0;
+  const cx = 100, cy = 100, r = 70, sw = 28;
+  CATEGORIES.forEach(c=>{
+    const a0 = (acc/total) * 360;
+    const a1 = ((acc + c.hours)/total) * 360;
+    const x0 = cx + r * Math.cos((a0-90)*Math.PI/180);
+    const y0 = cy + r * Math.sin((a0-90)*Math.PI/180);
+    const x1 = cx + r * Math.cos((a1-90)*Math.PI/180);
+    const y1 = cy + r * Math.sin((a1-90)*Math.PI/180);
+    const large = (a1 - a0) > 180 ? 1 : 0;
+    html += `<path d="M ${x0} ${y0} A ${r} ${r} 0 ${large} 1 ${x1} ${y1}" stroke="${c.color}" stroke-width="${sw}" fill="none"/>`;
+    acc += c.hours;
+  });
+  html += `<g class="dial-center">
+    <text x="100" y="92" class="num">${total.toFixed(0)}h</text>
+    <text x="100" y="118" class="lbl">${lang==='zh'?'清醒时间':'WAKING HOURS'}</text>
+  </g>`;
+  svg.innerHTML = html;
+  // Legend
+  document.getElementById('legend').innerHTML = CATEGORIES.map(c=>`
+    <div class="legend-item">
+      <div class="swatch" style="background:${c.color};"></div>
+      <div class="name">${c.name[lang]}<small>${c.sub[lang]}</small></div>
+      <div class="hrs">${c.hours.toFixed(1)}h</div>
+      <div class="pct">${(c.hours/total*100).toFixed(0)}%</div>
+    </div>
+  `).join('');
+  // Day bar
+  document.getElementById('day-bar').innerHTML = CATEGORIES.map(c=>`
+    <div style="flex:${c.hours};background:${c.color};">${c.hours>=1?c.hours.toFixed(1)+'h':''}</div>
+  `).join('');
+}
+
+/* ════════════════════════ MODULE 2 — LEAKS ════════════════════════ */
+let curLeak = 'notif';
+function renderLeaks(){
+  const lang = isZh()?'zh':'en';
+  document.getElementById('leak-grid').innerHTML = LEAKS.map(l=>`
+    <div class="leak severity-${l.severity} ${l.id===curLeak?'active':''}" data-id="${l.id}">
+      <div class="name">${l.name[lang]}</div>
+      <div class="cost">${l.cost} ${l.costUnit}/h</div>
+    </div>
+  `).join('');
+  document.querySelectorAll('.leak').forEach(el=>el.onclick=()=>{ curLeak = el.dataset.id; renderLeaks(); renderLeakDetail(curLeak); });
+}
+function renderLeakDetail(id){
+  const lang = isZh()?'zh':'en';
+  const l = LEAKS.find(x=>x.id===id);
+  const sevLabels = { high:lang==='zh'?'高严重度':'High severity', med:lang==='zh'?'中等':'Medium', low:lang==='zh'?'低':'Low' };
+  document.getElementById('leak-detail').innerHTML = `
+    <div class="top">
+      <div class="leak-name">${l.name[lang]}</div>
+      <div class="severity ${l.severity}">${sevLabels[l.severity]}</div>
+    </div>
+    <p>${l.desc[lang]}</p>
+    <div class="row">
+      ${l.stats.map(s=>`<div class="leak-stat"><div class="k">${lang==='zh'?s.kZh:s.k}</div><div class="v">${s.v}</div></div>`).join('')}
+    </div>
+    <div class="fix">
+      <h6>${lang==='zh'?'唯一干预':'THE INTERVENTION'}</h6>
+      <p>${l.fix[lang]}</p>
+    </div>
+  `;
+}
+
+/* ════════════════════════ MODULE 3 — FOCUS ════════════════════════ */
+let curMethod = 'pomodoro';
+let timerSec = 25 * 60, totalSec = 25 * 60, running = false, sessionN = 1, onBreak = false, intervalId = null;
+
+function renderMethods(){
+  const lang = isZh()?'zh':'en';
+  document.getElementById('method-picker').innerHTML = METHODS.map(m=>
+    `<button class="method-pick ${m.id===curMethod?'active':''}" data-id="${m.id}">${m.name[lang]}</button>`).join('');
+  document.querySelectorAll('.method-pick').forEach(b=>b.onclick=()=>{
+    curMethod = b.dataset.id; renderMethods(); renderMethodDetail(curMethod); resetTimer();
+  });
+  // Presets row in timer
+  document.getElementById('focus-presets').innerHTML = METHODS.map(m=>
+    `<button class="focus-preset ${m.id===curMethod?'active':''}" data-id="${m.id}">${m.name[lang]}</button>`).join('');
+  document.querySelectorAll('.focus-preset').forEach(b=>b.onclick=()=>{
+    curMethod = b.dataset.id; renderMethods(); renderMethodDetail(curMethod); resetTimer();
+  });
+}
+function renderMethodDetail(id){
+  const lang = isZh()?'zh':'en';
+  const m = METHODS.find(x=>x.id===id);
+  const pros = (lang==='zh'?m.pros.zh:m.pros.en).map(p=>`<li>${p}</li>`).join('');
+  const cycle = m.work === 0 ? (lang==='zh'?'按需自由':'as-needed') : `${m.work} / ${m.brk} ${lang==='zh'?'分':'min'} · ${m.cycles}× → +${m.longBrk}m`;
+  document.getElementById('method-detail').innerHTML = `
+    <h5>${m.name[lang]}</h5>
+    <div class="who">${m.who[lang]} · ${cycle}</div>
+    <p>${m.desc[lang]}</p>
+    <ul>${pros}</ul>
+  `;
+}
+function fmtClock(s){ const m = Math.floor(s/60), sec = s%60; return `${m.toString().padStart(2,'0')}:${sec.toString().padStart(2,'0')}`; }
+function updateRing(){
+  const pct = (timerSec / totalSec) * 100;
+  document.getElementById('ring-pct').textContent = pct.toFixed(0) + '%';
+  document.getElementById('ring-fg').setAttribute('stroke-dashoffset', 289 * (1 - pct/100));
+  document.getElementById('clock').textContent = fmtClock(timerSec);
+  const m = METHODS.find(x=>x.id===curMethod);
+  const lang = isZh()?'zh':'en';
+  document.getElementById('focus-mode').textContent = `${m.name[lang].toUpperCase()} · ${onBreak?(lang==='zh'?'休息':'BREAK'):(lang==='zh'?'工作':'WORK')}`;
+  document.getElementById('session-label').textContent = m.cycles ? `${lang==='zh'?'会话':'Session'} ${sessionN} / ${m.cycles}` : (lang==='zh'?'自由会话':'Free session');
+}
+function tick(){
+  if (timerSec > 0) { timerSec--; updateRing(); }
+  else {
+    onBreak = !onBreak;
+    const m = METHODS.find(x=>x.id===curMethod);
+    if (m.work === 0) { stopTimer(); return; }
+    if (!onBreak) sessionN++;
+    if (sessionN > m.cycles) { sessionN = 1; }
+    totalSec = onBreak ? (sessionN === 1 ? m.longBrk * 60 : m.brk * 60) : m.work * 60;
+    timerSec = totalSec;
+    updateRing();
+  }
+}
+function startTimer(){
+  if (running) { stopTimer(); return; }
+  running = true;
+  document.getElementById('focus-start').innerHTML = `<span data-en="Pause" data-zh="暂停">${isZh()?'暂停':'Pause'}</span>`;
+  intervalId = setInterval(tick, 1000);
+}
+function stopTimer(){ running = false; clearInterval(intervalId); document.getElementById('focus-start').innerHTML = `<span data-en="Resume" data-zh="继续">${isZh()?'继续':'Resume'}</span>`; }
+function resetTimer(){
+  stopTimer();
+  const m = METHODS.find(x=>x.id===curMethod);
+  totalSec = (m.work || 25) * 60; timerSec = totalSec; sessionN = 1; onBreak = false;
+  document.getElementById('focus-start').innerHTML = `<span data-en="Start" data-zh="开始">${isZh()?'开始':'Start'}</span>`;
+  updateRing();
+}
+function skipPhase(){
+  const m = METHODS.find(x=>x.id===curMethod);
+  onBreak = !onBreak; if (!onBreak) sessionN++;
+  if (sessionN > m.cycles) sessionN = 1;
+  totalSec = onBreak ? m.brk * 60 : m.work * 60; timerSec = totalSec;
+  updateRing();
+}
+document.getElementById('focus-start').onclick = startTimer;
+document.getElementById('focus-reset').onclick = resetTimer;
+document.getElementById('focus-skip').onclick = skipPhase;
+
+/* ════════════════════════ MODULE 4 — LOAD ════════════════════════ */
+function renderLoad(){
+  const lang = isZh()?'zh':'en';
+  const li = +document.getElementById('li').value;
+  const le = +document.getElementById('le').value;
+  const lg = +document.getElementById('lg').value;
+  const lsd = +document.getElementById('lsd').value;
+  const lhr = +document.getElementById('lhr').value;
+  document.getElementById('li-val').textContent = li;
+  document.getElementById('le-val').textContent = le;
+  document.getElementById('lg-val').textContent = lg;
+  document.getElementById('lsd-val').textContent = lsd;
+  document.getElementById('lhr-val').textContent = lhr;
+  // Load = (intrinsic + extraneous + germane×0.7) × (1 + sleepDebt×0.05) × (1 + maxhours penalty)
+  let load = (li + le + lg * 0.7) * 3;
+  load *= (1 + lsd * 0.06);
+  load *= (1 + Math.max(0, lhr - 1.5) * 0.07);
+  load = Math.min(100, Math.max(0, load));
+  // Update gauge
+  const dash = 314 * (load / 100);
+  document.getElementById('gauge-fill').setAttribute('stroke-dashoffset', 314 - dash);
+  // Needle: -90deg at 0, +90deg at 100
+  const angle = -90 + (load / 100) * 180;
+  document.getElementById('gauge-needle').setAttribute('transform', `rotate(${angle} 120 120)`);
+  document.getElementById('load-num').textContent = Math.round(load);
+  let color, verdict, symptoms;
+  if (load < 40) {
+    color = 'var(--signal)';
+    verdict = lang==='zh' ? '空闲 — 该接更难任务' : 'Idle — take harder work';
+    symptoms = lang==='zh' ? ['未充分调用','可能感到无聊','适合学习新技能'] : ['Capacity underused','May feel bored','Right time for novel skills'];
+  } else if (load < 65) {
+    color = 'var(--shallow)';
+    verdict = lang==='zh' ? '最佳 — 心流可达' : 'Optimal — flow is reachable';
+    symptoms = lang==='zh' ? ['专注但不紧张','工作记忆充裕','创意发生最频繁'] : ['Focused but not strained','Working memory has slack','Creativity peaks here'];
+  } else if (load < 85) {
+    color = 'var(--leak)';
+    verdict = lang==='zh' ? '紧张 — 接近极限' : 'Strained — approaching limit';
+    symptoms = lang==='zh' ? ['细节开始遗漏','情绪调节变难','短记忆开始溢出'] : ['Details start dropping','Emotional regulation slips','Short-term memory overflows'];
+  } else {
+    color = '#e07578';
+    verdict = lang==='zh' ? '过载 — 立即休息' : 'Overloaded — break now';
+    symptoms = lang==='zh' ? ['错误率显著上升','决策质量下降','需要 20 分钟以上恢复'] : ['Error rate climbs sharply','Decision quality collapses','Recovery needs 20+ min'];
+  }
+  document.getElementById('load-num').style.color = color;
+  document.getElementById('load-verdict').textContent = verdict;
+  document.getElementById('load-verdict').style.color = color;
+  document.getElementById('load-symptoms-list').innerHTML = symptoms.map(s=>`<li>${s}</li>`).join('');
+}
+['li','le','lg','lsd','lhr'].forEach(id=>document.getElementById(id).addEventListener('input', renderLoad));
+
+/* ════════════════════════ MODULE 5 — GUIDANCE ════════════════════════ */
+function renderGuide(){
+  const lang = isZh()?'zh':'en';
+  const time = document.getElementById('g-time').value;
+  const energy = document.getElementById('g-energy').value;
+  const recent = document.getElementById('g-recent').value;
+  const avail = +document.getElementById('g-time-avail').value;
+  // Decide
+  let rec, rationale, actions = [];
+  const isHigh = energy === 'high', isMorning = time === 'morning' || time === 'midmorning';
+  const recoveringFrom = recent === 'meeting' || recent === 'comms';
+  if (isMorning && isHigh && avail >= 90) {
+    rec = lang==='zh' ? '把这一整段给最难、最重要、不可委托的工作。' : 'Give this entire block to your hardest, most important, non-delegable work.';
+    rationale = lang==='zh' ? '清晨高能 + 90+ 分钟 = 一年中最稀缺的认知组合。把它用于"未来你"会感激"现在你"的事 —— 通常是写作、设计、深度问题求解。' : 'Morning high energy + 90+ minutes = the rarest cognitive combination in your year. Spend it on what future-you will thank present-you for — usually writing, design, deep problem solving.';
+    actions = lang==='zh'
+      ? [['关闭所有通知','即便延迟 5 分钟，恢复要 23 分钟'],['手机放另一房间','哪怕关机也降低工作记忆 10%'],['写下 1 个目标','明确目标使专注效率提升 25%']]
+      : [['Close all notifications','5-min delay still costs 23-min recovery'],['Phone in another room','Even off, presence cuts WM by 10%'],['Write a single goal','Goal clarity boosts focus efficacy 25%']];
+  } else if (recoveringFrom && energy !== 'low') {
+    rec = lang==='zh' ? '别立刻冲深度任务 —— 先做 15 分钟过渡型任务。' : 'Don\'t pivot straight to deep work — do 15 minutes of bridge tasks first.';
+    rationale = lang==='zh' ? '会议 / 沟通让大脑停留在浅切换模式。直接冲深度工作会带来高摩擦。先做 15 分钟整理、邮件回复、轻读，让残留浅模式自然清空。' : 'Meetings / comms leave the brain in shallow-switching mode. Going straight to deep work hits high friction. 15 min of inbox triage, light reading, or planning lets the residual shallow mode drain naturally.';
+    actions = lang==='zh'
+      ? [['做 15 分钟轻整理','清掉 inbox + 短消息'],['再写下一项专注目标','给下一深度块设定单一目标'],['散步 5 分钟','空间切换 + 步行 = 重置最强信号']]
+      : [['15 min light triage','Clear inbox + short messages'],['Then write a focus goal','Set a single goal for the next deep block'],['Take a 5-min walk','Space switch + walking = strongest reset cue']];
+  } else if (time === 'afternoon' && energy === 'low') {
+    rec = lang==='zh' ? '别硬撑 —— 这一小时不该做深度工作。' : 'Don\'t push it — this hour is not for deep work.';
+    rationale = lang==='zh' ? '下午低谷是真实的生理周期（昼夜节律 + 餐后血糖下行）。强行做深度任务的边际产出极低，且消耗后续晚上的认知预算。换成低成本任务或主动休息。' : 'The afternoon dip is real (circadian + post-prandial glucose). Forcing deep work yields almost nothing and burns through your evening budget. Switch to low-cost tasks or active recovery.';
+    actions = lang==='zh'
+      ? [['做行政 / 邮件','低认知成本任务在此时性价比最高'],['20 分钟小睡','研究一致：午睡 < 30 分钟提升下午认知 25%'],['散步 + 阳光','光照 + 运动 = 自然提神（无需咖啡因）']]
+      : [['Do admin / email','Low-cost work is most efficient here'],['20-min nap','Research consistent: < 30 min lifts afternoon cognition 25%'],['Walk in sunlight','Light + movement = natural alertness without caffeine']];
+  } else if (avail <= 15) {
+    rec = lang==='zh' ? '15 分钟不足以做深度工作 —— 用它做单一明确小任务。' : 'A 15-min slot is not enough for deep work — use it for one specific small task.';
+    rationale = lang==='zh' ? '深度工作的"启动期"需 12-15 分钟。如果总时间 = 启动期，将永远到不了深处。把这一段当成一份完整的 todo 而非半截深度块。' : 'Deep work\'s "warm-up phase" is 12-15 minutes. If your total time = warm-up time, you never reach depth. Treat this slot as one complete todo, not half a deep block.';
+    actions = lang==='zh'
+      ? [['做一件可完成的小事','例：回复 1 封邮件、起草 1 段、做 1 个决定'],['不要开始深度任务','15 分钟不足以让你进入心流'],['整理下一深度块输入','为下一块准备好资料、问题、目标']]
+      : [['One small finishable task','e.g. reply 1 email, draft 1 paragraph, make 1 decision'],['Do NOT start deep work','15 min isn\'t enough to enter flow'],['Prep inputs for next deep block','Stage materials, questions, goal']];
+  } else if (time === 'late') {
+    rec = lang==='zh' ? '深夜不是工作时间 —— 是债务。停止。' : 'Late night isn\'t work time — it\'s debt. Stop.';
+    rationale = lang==='zh' ? '深夜认知质量降至清晨的 60%。每损失 1 小时睡眠，未来 3-4 天的认知预算下降约 7%/天。继续工作 = 拿明天的预算补今天 = 净亏。' : 'Late-night cognitive quality drops to 60% of morning. Every hour of lost sleep cuts the next 3-4 days\' cognitive budget by ~7%/day. Working now = borrow from tomorrow at a loss.';
+    actions = lang==='zh'
+      ? [['关电脑','现在最高 ROI 的行动'],['写明早第一件事','闭环今天，给明天一个起点'],['屏幕前 30 分钟读纸质书','启动睡眠']]
+      : [['Close the laptop','Highest ROI action right now'],['Write tomorrow\'s first task','Close today, give tomorrow a hook'],['30 min paper book before bed','Initiates sleep onset']];
+  } else {
+    rec = lang==='zh' ? '中等能量 + 中等时间 —— 适合中等深度任务。' : 'Medium energy + medium time — perfect for medium-depth work.';
+    rationale = lang==='zh' ? '不是每一小时都该是深度工作。中等专注 ~45 分钟可以推进重要但非"困难"的项目 —— 写作、整理、深度阅读、回顾。' : 'Not every hour should be deep work. Medium focus for ~45 minutes advances important-but-not-grueling work — writing, planning, deep reading, review.';
+    actions = lang==='zh'
+      ? [['选 1 个推进性任务','例：起草 / 计划 / 阅读 / 反思'],['关闭社交 + 通讯','保留邮件接收，不主动查'],['计时 45 分钟','到点就停，不要无限延长']]
+      : [['Pick 1 progressive task','e.g. draft / plan / read / reflect'],['Close social + comms','Email-receive on, don\'t actively check'],['Set a 45-min timer','Stop when it ends, don\'t extend']];
+  }
+  document.getElementById('guide-output').innerHTML = `
+    <div class="label">${lang==='zh'?'建议 · 接下来一小时':'RECOMMENDATION · NEXT HOUR'}</div>
+    <div class="recommendation">"${rec}"</div>
+    <div class="rationale">${rationale}</div>
+    <div class="actions">
+      ${actions.map((a,i)=>`<div class="guide-action"><div class="num">0${i+1}</div><div class="what">${a[0]}</div><div class="why">${a[1]}</div></div>`).join('')}
+    </div>
+  `;
+}
+['g-time','g-energy','g-recent','g-time-avail'].forEach(id=>document.getElementById(id).addEventListener('change', renderGuide));
+
+/* ════════════════════════ INIT ════════════════════════ */
+applyLang(localStorage.getItem('ao-lang') || 'en');
+updateRing();
+
+const io = new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting && e.target.classList.add('in')), {threshold:.12});
+document.querySelectorAll('.section-head, .track-stage, .leak-stage, .focus-stage, .load-stage, .guide-stage').forEach(el=>{
+  el.classList.add('fadeup'); io.observe(el);
+});
+</script>
+</body>
+</html>
